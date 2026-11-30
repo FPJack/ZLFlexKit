@@ -32,9 +32,9 @@ extension CGFloat: NumberConvertible { public var doubleValue: Double { Double(s
 
 fileprivate struct _ConstraintWrapper: Hashable {
 
-    let firstItem: AnyObject?
+   weak var firstItem: AnyObject?
 
-    let secondItem: AnyObject?
+   weak var secondItem: AnyObject?
 
     var firstAttribute: NSLayoutConstraint.Attribute {
         constraint.firstAttribute
@@ -129,6 +129,7 @@ fileprivate class ConstraintStorage {
             guard let old = oldByKey[c] else { continue }
             old.constraint.constant = c.constraint.constant
             old.constraint.priority = c.constraint.priority
+            
         }
         
        
@@ -718,7 +719,7 @@ public class LayoutBox: NSObject {
     @discardableResult
     public func heightRatio(_ ratio: NumberConvertible,id: String? = nil) -> Self {
         return withSuperview { box , sv  in
-            self.addConstraint(self.view?.heightAnchor.constraint(equalTo: sv.heightAnchor, multiplier: ratio.cgFloat),id: id)
+            box.addConstraint(box.view?.heightAnchor.constraint(equalTo: sv.heightAnchor, multiplier: ratio.cgFloat),id: id)
         }
     }
     
@@ -751,8 +752,8 @@ public class LayoutBox: NSObject {
     }
     @discardableResult
     public func widthRatio(_ ratio: NumberConvertible,id: String? = nil) -> Self {
-         return withSuperview { box , sv  in
-            self.addConstraint(self.view?.widthAnchor.constraint(equalTo: sv.widthAnchor, multiplier: ratio.cgFloat),id: id)
+         return withSuperview {box , sv  in
+             box.addConstraint(box.view?.widthAnchor.constraint(equalTo: sv.widthAnchor, multiplier: ratio.cgFloat),id: id)
         }
     }
     
@@ -1061,6 +1062,7 @@ public class LayoutBox: NSObject {
     
     ///布局立即生效,cell自动计算高度布局的时候需要立即让约束生效
     public func flush() {
+        view?.setNeedsUpdateConstraints()
         view?.updateConstraintsIfNeeded()
     }
     
@@ -1681,11 +1683,12 @@ public extension UIView {
     @objc private func zl_updateConstraints() {
         // 只读取已有的 LayoutBox，不要用 self.box（会给每个 UIView 都创建一个）
         // 必须在 activeConstraints 之前：补上的约束会进入 tempConstraints，本轮一起激活
-        if let box = objc_getAssociatedObject(self, &zlLayoutKey) as? LayoutBox,
-           box.hasPendingSuperviewConstraints {
-            box.applyPendingSuperviewConstraints()
+        if let box = objc_getAssociatedObject(self, &zlLayoutKey) as? LayoutBox{
+            if box.hasPendingSuperviewConstraints {
+                box.applyPendingSuperviewConstraints()
+            }
+            consStorge.activeConstraints()
         }
-        consStorge.activeConstraints()
         zl_updateConstraints()
     }
 }

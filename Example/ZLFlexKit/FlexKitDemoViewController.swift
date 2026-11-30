@@ -956,6 +956,13 @@ class DynamicDemoVC: UIViewController {
 ///  ⑭ clear() 全清所有约束
 ///  ⑮ 综合实战：卡片布局
 ///  ⑯ constraint { } / constraint(&ref) 把约束对象取到外部，直接改 constant
+///
+class TestLabel: UILabel {
+    deinit {
+        print("TestLabel dealloc ");
+    }
+}
+
 class ZLLayoutDemoVC: UIViewController {
 
     // 用于第 ⑩/⑪/⑫/⑬ 节动态演示的 view 与容器
@@ -970,6 +977,11 @@ class ZLLayoutDemoVC: UIViewController {
     private var refLeading: NSLayoutConstraint?
     private var refWidth    = NSLayoutConstraint()
     private var refToggled  = false
+
+    // ⑩-b update() 不会更新 multiplier
+    private let ratioBox       = UIView()
+    private let ratioInfoLabel = UILabel()
+    private var ratioToggled   = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -997,6 +1009,13 @@ class ZLLayoutDemoVC: UIViewController {
                 let c = UIView.tinyBox(colors[2], text: "bottom(-12)")
                 canvas.addSubview(c)
                 c.box.bottom(-12).leading(12).size(w: 110, h: 36)
+                
+                
+                let lab = TestLabel()
+                lab.text = "kdkdkdkdkd"
+                lab.backgroundColor = .orange
+//                canvas.addSubview(lab)
+                lab.box.width(100).height(30).top(10)
             }
         }
 
@@ -1197,6 +1216,28 @@ class ZLLayoutDemoVC: UIViewController {
             }
         }
 
+        // ─────────── ⑩-b update() 不会更新 multiplier ───────────
+        ratioInfoLabel.font = .systemFont(ofSize: 12)
+        ratioInfoLabel.textColor = .gray
+        ratioInfoLabel.text = "期望 multiplier = 0.3，实际 = 0.3"
+        container.addViews {
+            sectionLabel("""
+            ⑩-b 已知问题：update() 不会更新 multiplier
+               · widthRatio 改值后 update()：匹配只看 (firstItem, secondItem, attr, relation)
+                 新旧约束被判为同一条，只拷贝 constant / priority，multiplier 不变 → 静默失效
+            """)
+            makeCanvas(height: 80) { canvas in
+                canvas.addSubview(ratioBox)
+                ratioBox.backgroundColor = colors[6]
+                ratioBox.layer.cornerRadius = 4
+                ratioBox.box.top(20).leading(0).height(40).widthRatio(0.3, id: "RATIO-w")
+            }
+            ratioInfoLabel
+            makeButton("点我 widthRatio 0.3 ↔ 0.6 后 update()（不生效）") { [weak self] in
+                self?.demoRatioUpdate()
+            }
+        }
+
         // ─────────── ⑪ remake() 整体重建 ───────────
         container.addViews {
             sectionLabel("""
@@ -1355,6 +1396,16 @@ class ZLLayoutDemoVC: UIViewController {
             .leading(updateToggled ? 120 : 16)
             .width(updateToggled ? 200 : 80)
             .update()   // 匹配已有约束，只更新 constant
+        UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
+    }
+
+    /// ⑩-b widthRatio 改值后 update()：multiplier 不变
+    private func demoRatioUpdate() {
+        ratioToggled.toggle()
+        let expected: CGFloat = ratioToggled ? 0.6 : 0.3
+        ratioBox.box.widthRatio(expected, id: "RATIO-w").update()
+        let actual = ratioBox.box.constraints(withID: "RATIO-w")?.first?.multiplier ?? 0
+        ratioInfoLabel.text = "期望 multiplier = \(expected)，实际 = \(actual)"
         UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
     }
 
