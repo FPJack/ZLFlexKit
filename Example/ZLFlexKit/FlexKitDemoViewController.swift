@@ -955,6 +955,7 @@ class DynamicDemoVC: UIViewController {
 ///  ⑬ constraints(withID:) 查询 + removeConstraints(withID:) 精细删除（替代旧 .remove()）
 ///  ⑭ clear() 全清所有约束
 ///  ⑮ 综合实战：卡片布局
+///  ⑯ constraint { } / constraint(&ref) 把约束对象取到外部，直接改 constant
 class ZLLayoutDemoVC: UIViewController {
 
     // 用于第 ⑩/⑪/⑫/⑬ 节动态演示的 view 与容器
@@ -963,6 +964,12 @@ class ZLLayoutDemoVC: UIViewController {
     private let queryBox    = UIView()   // ⑫ 打标签 + 查询
     private let removeIDBox = UIView()   // ⑬ removeConstraints(withID:)
     private var isRemakeAlt = false
+
+    // ⑯ constraint 取约束对象：闭包回调 / 指针（AutoreleasingUnsafeMutablePointer 需要非可选类型，先给占位值）
+    private let refBox      = UIView()
+    private var refLeading: NSLayoutConstraint?
+    private var refWidth    = NSLayoutConstraint()
+    private var refToggled  = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -1294,6 +1301,39 @@ class ZLLayoutDemoVC: UIViewController {
             makeCard()
         }
 
+        // ─────────── ⑯ constraint 取出约束对象 ───────────
+        container.addViews {
+            sectionLabel("""
+            ⑯ constraint：把链式中最近一条约束取到外部，之后直接改 constant，不需要 update()
+               · 闭包：.leading(16).constraint { [weak self] in self?.refLeading = $0 }
+                 约束真正生成时回调，view 还没加入父视图也能拿到（推荐）
+               · 指针：.width(110).constraint(&refWidth)
+                 只能立即赋值；相对 superview 的约束在 view 加入父视图前调用会拿不到
+            下方先写约束、后 addSubview：leading 延后生成，用闭包；width 不依赖父视图，用指针
+            """)
+            makeCanvas(height: 80) { canvas in
+                refBox.backgroundColor = colors[2]
+                refBox.layer.cornerRadius = 4
+                let l = UILabel()
+                l.text = "constraint"
+                l.font = .systemFont(ofSize: 11, weight: .semibold)
+                l.textColor = .white
+                l.textAlignment = .center
+                refBox.addSubview(l)
+                l.box.edgesZero()
+
+                refBox.box
+                    .top(20)
+                    .leading(16).constraint { [weak self] c in self?.refLeading = c }   // 闭包：加入父视图后回调
+                    .height(40)
+                    .width(110).constraint(&refWidth)                                  // 指针：立即赋值
+                canvas.addSubview(refBox)
+            }
+            makeButton("点我：直接修改 refLeading / refWidth 的 constant") { [weak self] in
+                self?.demoConstraintRef()
+            }
+        }
+
         // 尾部说明
         container.addArrangedSubview(sectionLabel("""
         📌 温馨提示：
@@ -1331,6 +1371,14 @@ class ZLLayoutDemoVC: UIViewController {
                 .top(12).leading(12).size(w: 100, h: 40)
                 .remake()
         }
+        UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
+    }
+
+    /// ⑯ 通过 constraint 拿到的约束对象直接改 constant
+    private func demoConstraintRef() {
+        refToggled.toggle()
+        refLeading?.constant = refToggled ? 120 : 16
+        refWidth.constant   = refToggled ? 180 : 110
         UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
     }
 

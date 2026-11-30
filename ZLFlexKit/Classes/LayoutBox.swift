@@ -272,7 +272,7 @@ public class LayoutBox: NSObject {
         var id: String?
         var priority: UILayoutPriority?
         var constraintRef: AutoreleasingUnsafeMutablePointer<NSLayoutConstraint>?
-
+        var constraintCallback: ((NSLayoutConstraint) -> Void)?
         init(
             _ operation: @escaping (LayoutBox, UIView) -> Void,
             id: String? = nil,
@@ -350,6 +350,7 @@ public class LayoutBox: NSObject {
                 if let constraintRef = op.constraintRef {
                     constraintRef.pointee = latestConstraint
                 }
+                op.constraintCallback?(latestConstraint)
             }
         }
     }
@@ -796,6 +797,8 @@ public class LayoutBox: NSObject {
     }
 
     /// 赋值最新添加的约束对象到指针
+    /// 注意：Swift 中 &属性 传入的是临时缓冲区，只在调用期间有效。依赖 superview 的约束（top/leading/edges…）
+    /// 若调用时 view 还没有 superview，约束会延后生成，指针届时已失效、赋值不到，这种情况请用 constraint(_ callback:)
     @discardableResult
     public func constraint(_ ptr:  AutoreleasingUnsafeMutablePointer<NSLayoutConstraint>?) -> Self {
         if let ptr = ptr {
@@ -806,6 +809,19 @@ public class LayoutBox: NSObject {
                     ptr.pointee = latestConstraint
                 }
             }
+        }
+        return self
+    }
+
+    /// 通过闭包获取最新添加的约束对象
+    /// 约束已生成时立即回调；依赖 superview 且 view 还没有 superview 时，加入父视图、约束生成后再回调
+    /// 闭包会被 view 持有到回调为止，引用外部对象请使用 [weak self]
+    @discardableResult
+    public func constraint(_ callback: @escaping (NSLayoutConstraint) -> Void) -> Self {
+        if latestPendingSuperviewOps {
+            pendingSuperviewOps.last?.constraintCallback = callback
+        }else if let latestConstraint = latestConstraint {
+            callback(latestConstraint)
         }
         return self
     }
@@ -1539,6 +1555,12 @@ public extension LayoutBox {
             }
             return self
         }
+    }
+
+    @objc(constraintCallback)
+    @available(swift, obsoleted: 1, renamed: "constraint(_:)")
+    var constraintCallbackObjc: (@escaping (NSLayoutConstraint) -> Void) -> LayoutBox {
+        { callback in self.constraint(callback) }
     }
 
 
