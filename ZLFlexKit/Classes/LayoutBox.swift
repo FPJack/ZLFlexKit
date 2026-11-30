@@ -130,6 +130,10 @@ fileprivate class ConstraintStorage {
             old.constraint.constant = c.constraint.constant
             old.constraint.priority = c.constraint.priority
             if old.constraint.multiplier != c.constraint.multiplier {
+                // 新约束没传 id 时沿用旧约束的 identifier，否则替换后 constraints(withID:) 查不到
+                if c.constraint.identifier == nil {
+                    c.constraint.identifier = old.constraint.identifier
+                }
                 old.constraint.isActive = false
                 multipliers.append(c)
                 c.constraint.isActive = true
