@@ -163,19 +163,19 @@ fileprivate class ConstraintStorage {
     }
 }
 
-/// ZStackView 的内容区锚点：全部返回 insetsGuide 对应的锚点
-/// 注意：不能直接 override topAnchor 等系统锚点，insetsGuide 自身是约束到这些锚点上的，覆盖后会自引用失效
+/// ZStackView 的内容区锚点：全部返回 layoutMarginsGuide 对应的锚点
+/// 注意：不能直接 override topAnchor 等系统锚点，layoutMarginsGuide 自身是约束到这些锚点上的，覆盖后会自引用失效
 private extension ZStackView {
-    var contentTopAnchor:      NSLayoutYAxisAnchor { insetsGuide.topAnchor }
-    var contentBottomAnchor:   NSLayoutYAxisAnchor { insetsGuide.bottomAnchor }
-    var contentLeadingAnchor:  NSLayoutXAxisAnchor { insetsGuide.leadingAnchor }
-    var contentTrailingAnchor: NSLayoutXAxisAnchor { insetsGuide.trailingAnchor }
-    var contentLeftAnchor:     NSLayoutXAxisAnchor { insetsGuide.leftAnchor }
-    var contentRightAnchor:    NSLayoutXAxisAnchor { insetsGuide.rightAnchor }
-    var contentCenterXAnchor:  NSLayoutXAxisAnchor { insetsGuide.centerXAnchor }
-    var contentCenterYAnchor:  NSLayoutYAxisAnchor { insetsGuide.centerYAnchor }
-    var contentWidthAnchor:    NSLayoutDimension   { insetsGuide.widthAnchor }
-    var contentHeightAnchor:   NSLayoutDimension   { insetsGuide.heightAnchor }
+    var contentTopAnchor:      NSLayoutYAxisAnchor { layoutMarginsGuide.topAnchor }
+    var contentBottomAnchor:   NSLayoutYAxisAnchor { layoutMarginsGuide.bottomAnchor }
+    var contentLeadingAnchor:  NSLayoutXAxisAnchor { layoutMarginsGuide.leadingAnchor }
+    var contentTrailingAnchor: NSLayoutXAxisAnchor { layoutMarginsGuide.trailingAnchor }
+    var contentLeftAnchor:     NSLayoutXAxisAnchor { layoutMarginsGuide.leftAnchor }
+    var contentRightAnchor:    NSLayoutXAxisAnchor { layoutMarginsGuide.rightAnchor }
+    var contentCenterXAnchor:  NSLayoutXAxisAnchor { layoutMarginsGuide.centerXAnchor }
+    var contentCenterYAnchor:  NSLayoutYAxisAnchor { layoutMarginsGuide.centerYAnchor }
+    var contentWidthAnchor:    NSLayoutDimension   { layoutMarginsGuide.widthAnchor }
+    var contentHeightAnchor:   NSLayoutDimension   { layoutMarginsGuide.heightAnchor }
 
     // Safe Area Anchors
     var contentSafeTopAnchor:      NSLayoutYAxisAnchor { safeAreaLayoutGuide.topAnchor }
@@ -194,7 +194,7 @@ private extension ZStackView {
     var contentMarginRightAnchor:    NSLayoutXAxisAnchor { layoutMarginsGuide.rightAnchor }
 }
 
-/// LayoutBox 相对父视图布局时使用：父视图是 ZStackView 时取 insetsGuide 锚点，否则取自身锚点
+/// LayoutBox 相对父视图布局时使用：父视图是 ZStackView 时取 layoutMarginsGuide 锚点，否则取自身锚点
 private extension UIView {
     var boxTopAnchor: NSLayoutYAxisAnchor {
         (self as? ZStackView)?.contentTopAnchor ?? topAnchor
@@ -888,7 +888,127 @@ public class LayoutBox: NSObject {
     public func edgesZero() -> Self {
         return edges(top: 0, leading: 0, bottom: 0, trailing: 0)
     }
-    
+
+    // MARK: - Safe Edges
+
+    /// 贴紧父视图安全区域四边（参数布局）
+    @discardableResult
+    public func safeEdges(top: NumberConvertible, leading: NumberConvertible, bottom: NumberConvertible, trailing: NumberConvertible) -> Self {
+        return withSuperview { box, superview in
+            box.addConstraint(box.view?.topAnchor.constraint(equalTo: superview.boxSafeTopAnchor, constant: top.cgFloat))
+            box.addConstraint(box.view?.leadingAnchor.constraint(equalTo: superview.boxSafeLeadingAnchor, constant: leading.cgFloat))
+            box.addConstraint(box.view?.bottomAnchor.constraint(equalTo: superview.boxSafeBottomAnchor, constant: -bottom.cgFloat))
+            box.addConstraint(box.view?.trailingAnchor.constraint(equalTo: superview.boxSafeTrailingAnchor, constant: -trailing.cgFloat))
+        }
+    }
+
+    /// 贴紧父视图安全区域四边，参数相同
+    @discardableResult
+    public func safeAllEdges(_ inset: NumberConvertible) -> Self {
+        return safeEdges(top: inset, leading: inset, bottom: inset, trailing: inset)
+    }
+
+    /// 贴紧父视图安全区域四边（全为 0）
+    @discardableResult
+    public func safeEdgesZero() -> Self {
+        return safeEdges(top: 0, leading: 0, bottom: 0, trailing: 0)
+    }
+
+    // MARK: - Safe Horizontal
+
+    /// 水平方向贴紧父视图安全区域（leading + trailing）
+    @discardableResult
+    public func safeHorizontal(leading: NumberConvertible, trailing: NumberConvertible) -> Self {
+        return withSuperview { box, superview in
+            box.addConstraint(box.view?.leadingAnchor.constraint(equalTo: superview.boxSafeLeadingAnchor, constant: leading.cgFloat))
+            box.addConstraint(box.view?.trailingAnchor.constraint(equalTo: superview.boxSafeTrailingAnchor, constant: -trailing.cgFloat))
+        }
+    }
+
+    /// 水平方向贴紧父视图安全区域，左右间距相同
+    @discardableResult
+    public func safeHorizontal(_ inset: NumberConvertible = 0) -> Self {
+        return safeHorizontal(leading: inset, trailing: inset)
+    }
+
+    // MARK: - Safe Top Horizontal
+
+    /// 贴紧父视图安全区域 top、leading、trailing 三边（上、左、右均相对安全区域）
+    @discardableResult
+    public func safeTopHorizontal(top: NumberConvertible, leading: NumberConvertible, trailing: NumberConvertible) -> Self {
+        return withSuperview { box, superview in
+            box.addConstraint(box.view?.topAnchor.constraint(equalTo: superview.boxSafeTopAnchor, constant: top.cgFloat))
+            box.addConstraint(box.view?.leadingAnchor.constraint(equalTo: superview.boxSafeLeadingAnchor, constant: leading.cgFloat))
+            box.addConstraint(box.view?.trailingAnchor.constraint(equalTo: superview.boxSafeTrailingAnchor, constant: -trailing.cgFloat))
+        }
+    }
+
+    /// 贴紧父视图安全区域 top、leading、trailing 三边，参数相同
+    @discardableResult
+    public func safeTopHorizontal(_ inset: NumberConvertible = 0) -> Self {
+        return safeTopHorizontal(top: inset, leading: inset, trailing: inset)
+    }
+
+    // MARK: - Margin Edges
+
+    /// 贴紧父视图 layoutMargins 四边（参数布局）
+    @discardableResult
+    public func marginEdges(top: NumberConvertible, leading: NumberConvertible, bottom: NumberConvertible, trailing: NumberConvertible) -> Self {
+        return withSuperview { box, superview in
+            box.addConstraint(box.view?.topAnchor.constraint(equalTo: superview.boxMarginTopAnchor, constant: top.cgFloat))
+            box.addConstraint(box.view?.leadingAnchor.constraint(equalTo: superview.boxMarginLeadingAnchor, constant: leading.cgFloat))
+            box.addConstraint(box.view?.bottomAnchor.constraint(equalTo: superview.boxMarginBottomAnchor, constant: -bottom.cgFloat))
+            box.addConstraint(box.view?.trailingAnchor.constraint(equalTo: superview.boxMarginTrailingAnchor, constant: -trailing.cgFloat))
+        }
+    }
+
+    /// 贴紧父视图 layoutMargins 四边，参数相同
+    @discardableResult
+    public func marginAllEdges(_ inset: NumberConvertible) -> Self {
+        return marginEdges(top: inset, leading: inset, bottom: inset, trailing: inset)
+    }
+
+    /// 贴紧父视图 layoutMargins 四边（全为 0）
+    @discardableResult
+    public func marginEdgesZero() -> Self {
+        return marginEdges(top: 0, leading: 0, bottom: 0, trailing: 0)
+    }
+
+    // MARK: - Margin Horizontal
+
+    /// 水平方向贴紧父视图 layoutMargins（leading + trailing）
+    @discardableResult
+    public func marginHorizontal(leading: NumberConvertible, trailing: NumberConvertible) -> Self {
+        return withSuperview { box, superview in
+            box.addConstraint(box.view?.leadingAnchor.constraint(equalTo: superview.boxMarginLeadingAnchor, constant: leading.cgFloat))
+            box.addConstraint(box.view?.trailingAnchor.constraint(equalTo: superview.boxMarginTrailingAnchor, constant: -trailing.cgFloat))
+        }
+    }
+
+    /// 水平方向贴紧父视图 layoutMargins，左右间距相同
+    @discardableResult
+    public func marginHorizontal(_ inset: NumberConvertible = 0) -> Self {
+        return marginHorizontal(leading: inset, trailing: inset)
+    }
+
+    // MARK: - Margin Top Horizontal
+
+    /// 贴紧父视图 layoutMargins top、leading、trailing 三边（上、左、右均相对 layoutMargins）
+    @discardableResult
+    public func marginTopHorizontal(top: NumberConvertible, leading: NumberConvertible, trailing: NumberConvertible) -> Self {
+        return withSuperview { box, superview in
+            box.addConstraint(box.view?.topAnchor.constraint(equalTo: superview.boxMarginTopAnchor, constant: top.cgFloat))
+            box.addConstraint(box.view?.leadingAnchor.constraint(equalTo: superview.boxMarginLeadingAnchor, constant: leading.cgFloat))
+            box.addConstraint(box.view?.trailingAnchor.constraint(equalTo: superview.boxMarginTrailingAnchor, constant: -trailing.cgFloat))
+        }
+    }
+
+    /// 贴紧父视图 layoutMargins top、leading、trailing 三边，参数相同
+    @discardableResult
+    public func marginTopHorizontal(_ inset: NumberConvertible = 0) -> Self {
+        return marginTopHorizontal(top: inset, leading: inset, trailing: inset)
+    }
+
     // MARK: - Hierarchy
     
     /// 添加到父视图，参数是父视图
@@ -1307,7 +1427,73 @@ public extension LayoutBox {
     var allEdgesObjc: (_ inset: CGFloat) -> LayoutBox {
         { inset in self.allEdges(inset) }
     }
-    
+
+    // MARK: - Safe Edges
+    @objc(safeEdges)
+    @available(swift, obsoleted: 1, renamed: "safeEdges(top:leading:bottom:trailing:)")
+    var safeEdgesObjc: (_ top: CGFloat, _ leading: CGFloat, _ bottom: CGFloat, _ trailing: CGFloat) -> LayoutBox {
+        { top, leading, bottom, trailing in self.safeEdges(top: top, leading: leading, bottom: bottom, trailing: trailing) }
+    }
+
+    @objc(safeAllEdges)
+    @available(swift, obsoleted: 1, renamed: "safeAllEdges(_:)")
+    var safeAllEdgesObjc: (_ inset: CGFloat) -> LayoutBox {
+        { inset in self.safeAllEdges(inset) }
+    }
+
+    @objc(safeEdgesZero)
+    @available(swift, obsoleted: 1, renamed: "safeEdgesZero()")
+    var safeEdgesZeroObjc: () -> LayoutBox {
+        { self.safeEdgesZero() }
+    }
+
+    // MARK: - Safe Horizontal
+    @objc(safeHorizontal)
+    @available(swift, obsoleted: 1, renamed: "safeHorizontal(leading:trailing:)")
+    var safeHorizontalObjc: (_ leading: CGFloat, _ trailing: CGFloat) -> LayoutBox {
+        { leading, trailing in self.safeHorizontal(leading: leading, trailing: trailing) }
+    }
+
+    // MARK: - Safe Top Horizontal
+    @objc(safeTopHorizontal)
+    @available(swift, obsoleted: 1, renamed: "safeTopHorizontal(top:leading:trailing:)")
+    var safeTopHorizontalObjc: (_ top: CGFloat, _ leading: CGFloat, _ trailing: CGFloat) -> LayoutBox {
+        { top, leading, trailing in self.safeTopHorizontal(top: top, leading: leading, trailing: trailing) }
+    }
+
+    // MARK: - Margin Edges
+    @objc(marginEdges)
+    @available(swift, obsoleted: 1, renamed: "marginEdges(top:leading:bottom:trailing:)")
+    var marginEdgesObjc: (_ top: CGFloat, _ leading: CGFloat, _ bottom: CGFloat, _ trailing: CGFloat) -> LayoutBox {
+        { top, leading, bottom, trailing in self.marginEdges(top: top, leading: leading, bottom: bottom, trailing: trailing) }
+    }
+
+    @objc(marginAllEdges)
+    @available(swift, obsoleted: 1, renamed: "marginAllEdges(_:)")
+    var marginAllEdgesObjc: (_ inset: CGFloat) -> LayoutBox {
+        { inset in self.marginAllEdges(inset) }
+    }
+
+    @objc(marginEdgesZero)
+    @available(swift, obsoleted: 1, renamed: "marginEdgesZero()")
+    var marginEdgesZeroObjc: () -> LayoutBox {
+        { self.marginEdgesZero() }
+    }
+
+    // MARK: - Margin Horizontal
+    @objc(marginHorizontal)
+    @available(swift, obsoleted: 1, renamed: "marginHorizontal(leading:trailing:)")
+    var marginHorizontalObjc: (_ leading: CGFloat, _ trailing: CGFloat) -> LayoutBox {
+        { leading, trailing in self.marginHorizontal(leading: leading, trailing: trailing) }
+    }
+
+    // MARK: - Margin Top Horizontal
+    @objc(marginTopHorizontal)
+    @available(swift, obsoleted: 1, renamed: "marginTopHorizontal(top:leading:trailing:)")
+    var marginTopHorizontalObjc: (_ top: CGFloat, _ leading: CGFloat, _ trailing: CGFloat) -> LayoutBox {
+        { top, leading, trailing in self.marginTopHorizontal(top: top, leading: leading, trailing: trailing) }
+    }
+
     // MARK: - No-param / non-number methods
     
     @objc(center)

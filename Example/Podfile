@@ -6,6 +6,7 @@ target 'ZLFlexKit_Example' do
   pod 'ZLFlexKit', :path => '../'
   pod 'SnapKit', '~> 5.0'
   pod 'RxSwift'
+  
 end
 
 # 统一把所有 Pods target 的 deployment target 拉到 15.0，

@@ -17,61 +17,34 @@ extension LayoutBox: StackViewDSL {
 
 // MARK: - ZStackView
 
+/// 内边距使用 view 自带的 directionalLayoutMargins，子视图相对父视图的约束贴 layoutMarginsGuide
 @objc(ZLZStackView)
 open class ZStackView: UIView {
 
-    /// 内边距，修改时同步更新 insetsGuide 的四边间距
-    public var insets: EdgeInsets = .zero {
-        didSet { updateInsetsGuide() }
-    }
-
-    /// 根据 insets 内缩后的区域，初始化时自动添加到 ZStackView
-    public let insetsGuide = UILayoutGuide()
-
-    private var guideTop:      NSLayoutConstraint!
-    private var guideLeading:  NSLayoutConstraint!
-    private var guideBottom:   NSLayoutConstraint!
-    private var guideTrailing: NSLayoutConstraint!
-
     public override init(frame: CGRect) {
         super.init(frame: frame)
-        setupInsetsGuide()
+        // 默认边距为 0（UIView 默认是 8），且不叠加安全区域
+        directionalLayoutMargins = .zero
+        insetsLayoutMarginsFromSafeArea = false
     }
 
+    /// xib / storyboard 创建时保留 IB 中设置的 layoutMargins
     public required init?(coder: NSCoder) {
         super.init(coder: coder)
-        setupInsetsGuide()
-    }
-
-    private func setupInsetsGuide() {
-        addLayoutGuide(insetsGuide)
-        guideTop      = insetsGuide.topAnchor.constraint(equalTo: topAnchor)
-        guideLeading  = insetsGuide.leadingAnchor.constraint(equalTo: leadingAnchor)
-        guideBottom   = insetsGuide.bottomAnchor.constraint(equalTo: bottomAnchor)
-        guideTrailing = insetsGuide.trailingAnchor.constraint(equalTo: trailingAnchor)
-        NSLayoutConstraint.activate([guideTop, guideLeading, guideBottom, guideTrailing])
-        updateInsetsGuide()
-    }
-
-    private func updateInsetsGuide() {
-        guideTop?.constant      = insets.t
-        guideLeading?.constant  = insets.s
-        guideBottom?.constant   = -insets.b
-        guideTrailing?.constant = -insets.e
     }
 
     /// DSL 构造
     ///
-    ///     ZStackView(insets: .init(top: 8, leading: 8, bottom: 8, trailing: 8)) {
+    ///     ZStackView(margins: .all(8)) {
     ///         bgView.box.edgesZero()
     ///         red.box.top(16).leading(16).size(w: 80, h: 60)
     ///     }
     ///
-    /// - Parameter insets: 内边距，可选，默认 .zero
-    public convenience init(insets: EdgeInsets = .zero,
+    /// - Parameter margins: 内边距（directionalLayoutMargins），可选，默认 .zero
+    public convenience init(margins: EdgeInsets = .zero,
                             @StackViewBuilder builder: () -> [StackViewDSL]) {
         self.init(frame: .zero)
-        self.insets = insets
+        directionalLayoutMargins = margins.directionalEdgeInsets
         addViews(builder: builder)
     }
 
