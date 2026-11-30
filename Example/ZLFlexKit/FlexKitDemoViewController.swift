@@ -978,7 +978,7 @@ class ZLLayoutDemoVC: UIViewController {
     private var refWidth    = NSLayoutConstraint()
     private var refToggled  = false
 
-    // ⑩-b update() 不会更新 multiplier
+    // ⑩-b update() 修改 multiplier
     private let ratioBox       = UIView()
     private let ratioInfoLabel = UILabel()
     private var ratioToggled   = false
@@ -1216,15 +1216,15 @@ class ZLLayoutDemoVC: UIViewController {
             }
         }
 
-        // ─────────── ⑩-b update() 不会更新 multiplier ───────────
+        // ─────────── ⑩-b update() 修改 multiplier ───────────
         ratioInfoLabel.font = .systemFont(ofSize: 12)
         ratioInfoLabel.textColor = .gray
         ratioInfoLabel.text = "期望 multiplier = 0.3，实际 = 0.3"
         container.addViews {
             sectionLabel("""
-            ⑩-b 已知问题：update() 不会更新 multiplier
-               · widthRatio 改值后 update()：匹配只看 (firstItem, secondItem, attr, relation)
-                 新旧约束被判为同一条，只拷贝 constant / priority，multiplier 不变 → 静默失效
+            ⑩-b update() 修改 multiplier（widthRatio / heightRatio）
+               · 匹配只看 (firstItem, secondItem, attr, relation)，multiplier 不参与匹配
+               · multiplier 是只读属性：倍数变化时停用旧约束、激活新约束（替换），其余情况原地改 constant / priority
             """)
             makeCanvas(height: 80) { canvas in
                 canvas.addSubview(ratioBox)
@@ -1233,7 +1233,7 @@ class ZLLayoutDemoVC: UIViewController {
                 ratioBox.box.top(20).leading(0).height(40).widthRatio(0.3, id: "RATIO-w")
             }
             ratioInfoLabel
-            makeButton("点我 widthRatio 0.3 ↔ 0.6 后 update()（不生效）") { [weak self] in
+            makeButton("点我 update() 切换 widthRatio 0.3 ↔ 0.6") { [weak self] in
                 self?.demoRatioUpdate()
             }
         }
@@ -1379,7 +1379,7 @@ class ZLLayoutDemoVC: UIViewController {
         container.addArrangedSubview(sectionLabel("""
         📌 温馨提示：
         · bottom/trailing 直接使用时不自动取反，请传负值；仅 edges(...) 会自动取反。
-        · update() 只更新 constant/priority；如果 attr 不同，会作为新约束追加。
+        · update() 只更新 constant/priority，multiplier 变化时替换旧约束；如果 attr 不同，会作为新约束追加。
         · v(最新) 已移除 .remove()，精细删除请用 id: / .id(_:) + removeConstraints(withID:)。
         · clear() 与 removeConstraints(withID:) 是同步的；update / remake 内部自动 flush()。
         · view.box 是同一实例（associated object 缓存），多次访问累积约束记录。
@@ -1399,7 +1399,7 @@ class ZLLayoutDemoVC: UIViewController {
         UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
     }
 
-    /// ⑩-b widthRatio 改值后 update()：multiplier 不变
+    /// ⑩-b widthRatio 改值后 update()：倍数变化时替换约束
     private func demoRatioUpdate() {
         ratioToggled.toggle()
         let expected: CGFloat = ratioToggled ? 0.6 : 0.3

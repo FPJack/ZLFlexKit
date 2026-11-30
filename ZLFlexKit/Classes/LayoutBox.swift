@@ -124,12 +124,18 @@ fileprivate class ConstraintStorage {
             oldIntersection.map { ($0, $0) },
             uniquingKeysWith: { first, _ in first }
         )
-
+        var multipliers: [_ConstraintWrapper] = []
         for c in intersection {
             guard let old = oldByKey[c] else { continue }
             old.constraint.constant = c.constraint.constant
             old.constraint.priority = c.constraint.priority
-            
+            if old.constraint.multiplier != c.constraint.multiplier {
+                old.constraint.isActive = false
+                multipliers.append(c)
+                c.constraint.isActive = true
+                if let idx = constraints.firstIndex(where: { $0.constraint === old.constraint }) {      constraints.remove(at: idx)
+                }
+            }
         }
         
        
@@ -137,6 +143,7 @@ fileprivate class ConstraintStorage {
         ///新增的约束
         let addCons = updateConstraintsSet.subtracting(constraintsSet)
         constraints.append(contentsOf: addCons)
+        constraints.append(contentsOf: multipliers)
         
         NSLayoutConstraint.activate(addCons.map {$0.constraint})
         
