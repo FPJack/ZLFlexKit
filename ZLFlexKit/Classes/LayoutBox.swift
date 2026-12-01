@@ -129,11 +129,9 @@ fileprivate class ConstraintStorage {
             guard let old = oldByKey[c] else { continue }
             old.constraint.constant = c.constraint.constant
             old.constraint.priority = c.constraint.priority
+            c.constraint.identifier = old.constraint.identifier
             if old.constraint.multiplier != c.constraint.multiplier {
                 // 新约束没传 id 时沿用旧约束的 identifier，否则替换后 constraints(withID:) 查不到
-                if c.constraint.identifier == nil {
-                    c.constraint.identifier = old.constraint.identifier
-                }
                 old.constraint.isActive = false
                 multipliers.append(c)
                 c.constraint.isActive = true
@@ -320,14 +318,33 @@ public class LayoutBox: NSObject {
 
     /// 依赖 superview 但调用时 view 还没有 superview 的约束，暂存到加入父视图后再生成
     private var pendingSuperviewOps: [PendingOperation] = []
-    
+
     private var latestPendingSuperviewOps = false
 
-    /// 有 superview 立即执行，否则暂存
-    private func withSuperview(_ op: @escaping (LayoutBox, UIView) -> Void) -> Self {
+    /// 全局开关：相对父视图的约束（top/leading/edges/widthRatio…）必须先 addSubview 再设置，否则直接崩溃（Debug 与 Release 均崩溃）
+    /// 默认 false：没有父视图时暂存，加入父视图后再生成
+    @objc public static var strict = false
+
+    /// 单个 box 覆盖全局开关，nil 表示跟随 LayoutBox.strict
+    private var strictOverride: Bool?
+
+    /// 当前 box 相对父视图的约束是否必须先添加父视图，覆盖全局开关 LayoutBox.strict
+    @discardableResult
+    public func strict(_ enabled: Bool = true) -> Self {
+        strictOverride = enabled
+        return self
+    }
+
+
+
+    /// 有 superview 立即执行，否则暂存；开启 strict 时没有 superview 直接崩溃
+    private func withSuperview(_ method: String = #function, _ op: @escaping (LayoutBox, UIView) -> Void) -> Self {
         if let superview = view?.superview {
             op(self, superview)
         } else {
+            if let view = view, strictOverride ?? LayoutBox.strict {
+                fatalError("LayoutBox.\(method)：\(type(of: view)) 还没有添加到父视图，已开启 strict，请先 addSubview 再设置相对父视图的约束")
+            }
             // 使用 [weak self] 避免循环引用
             let weakOp: (LayoutBox, UIView) -> Void = { [weak self] box, superview in
                 if let self = self {
@@ -1606,8 +1623,14 @@ public extension LayoutBox {
     var remakeObjc: () -> LayoutBox {
         { self.remake() }
     }
-    
-    
+
+    @objc(strict)
+    @available(swift, obsoleted: 1, renamed: "strict(_:)")
+    var strictObjc: (_ enabled: Bool) -> LayoutBox {
+        { enabled in self.strict(enabled) }
+    }
+
+
 }
 
 
