@@ -307,7 +307,8 @@ public class LayoutBox: NSObject {
 
 
     /// 有 superview 立即执行，否则暂存；开启 strict 时没有 superview 直接崩溃
-    private func withSuperview(_ method: String = #function, _ op: @escaping (LayoutBox, UIView) -> Void) -> Self {
+    /// id 记录到暂存操作上，removeConstraints(withID:) 才能删到还没生成的约束
+    private func withSuperview(_ method: String = #function, id: String? = nil, _ op: @escaping (LayoutBox, UIView) -> Void) -> Self {
         if let superview = view?.superview {
             op(self, superview)
         } else {
@@ -320,7 +321,7 @@ public class LayoutBox: NSObject {
                     op(self, superview)
                 }
             }
-            pendingSuperviewOps.append(PendingOperation(weakOp))
+            pendingSuperviewOps.append(PendingOperation(weakOp, id: id))
             latestPendingSuperviewOps = true
             // 标记需要更新约束，加入父视图后的 updateConstraints 中统一补上
             view?.setNeedsUpdateConstraints()
@@ -380,7 +381,7 @@ public class LayoutBox: NSObject {
     
     @discardableResult
     public func centerX(_ x: NumberConvertible = 0,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.centerXTo(sv.boxCenterXAnchor, offset: x, id: id) }
+        return withSuperview(id: id) { box, sv in box.centerXTo(sv.boxCenterXAnchor, offset: x, id: id) }
     }
     
     @discardableResult
@@ -405,7 +406,7 @@ public class LayoutBox: NSObject {
     
     @discardableResult
     public func centerY(_ y: NumberConvertible = 0,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.centerYTo(sv.boxCenterYAnchor, offset: y, id: id) }
+        return withSuperview(id: id) { box, sv in box.centerYTo(sv.boxCenterYAnchor, offset: y, id: id) }
     }
     
     @discardableResult
@@ -442,7 +443,7 @@ public class LayoutBox: NSObject {
     
     @discardableResult
     public func top(_ top: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.topTo(sv.boxTopAnchor, offset: top, id: id) }
+        return withSuperview(id: id) { box, sv in box.topTo(sv.boxTopAnchor, offset: top, id: id) }
     }
     
     @discardableResult
@@ -467,7 +468,7 @@ public class LayoutBox: NSObject {
     
     @discardableResult
     public func leading(_ leading: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.leadingTo(sv.boxLeadingAnchor, offset: leading, id: id) }
+        return withSuperview(id: id) { box, sv in box.leadingTo(sv.boxLeadingAnchor, offset: leading, id: id) }
     }
     
     @discardableResult
@@ -492,7 +493,7 @@ public class LayoutBox: NSObject {
     
     @discardableResult
     public func bottom(_ bottom: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.bottomTo(sv.boxBottomAnchor, offset: bottom, id: id) }
+        return withSuperview(id: id) { box, sv in box.bottomTo(sv.boxBottomAnchor, offset: bottom, id: id) }
     }
     
     @discardableResult
@@ -517,7 +518,7 @@ public class LayoutBox: NSObject {
 
     @discardableResult
     public func trailing(_ trailing: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.trailingTo(sv.boxTrailingAnchor, offset: trailing, id: id) }
+        return withSuperview(id: id) { box, sv in box.trailingTo(sv.boxTrailingAnchor, offset: trailing, id: id) }
     }
 
     @discardableResult
@@ -542,7 +543,7 @@ public class LayoutBox: NSObject {
 
     @discardableResult
     public func left(_ left: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.leftTo(sv.boxLeftAnchor, offset: left, id: id) }
+        return withSuperview(id: id) { box, sv in box.leftTo(sv.boxLeftAnchor, offset: left, id: id) }
     }
 
     @discardableResult
@@ -567,7 +568,7 @@ public class LayoutBox: NSObject {
 
     @discardableResult
     public func right(_ right: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.rightTo(sv.boxRightAnchor, offset: right, id: id) }
+        return withSuperview(id: id) { box, sv in box.rightTo(sv.boxRightAnchor, offset: right, id: id) }
     }
 
     @discardableResult
@@ -592,68 +593,68 @@ public class LayoutBox: NSObject {
 
     @discardableResult
     public func safeTop(_ top: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.topTo(sv.boxSafeTopAnchor, offset: top, id: id) }
+        return withSuperview(id: id) { box, sv in box.topTo(sv.boxSafeTopAnchor, offset: top, id: id) }
     }
 
     @discardableResult
     public func safeBottom(_ bottom: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.bottomTo(sv.boxSafeBottomAnchor, offset: bottom, id: id) }
+        return withSuperview(id: id) { box, sv in box.bottomTo(sv.boxSafeBottomAnchor, offset: bottom, id: id) }
     }
 
     @discardableResult
     public func safeLeading(_ leading: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.leadingTo(sv.boxSafeLeadingAnchor, offset: leading, id: id) }
+        return withSuperview(id: id) { box, sv in box.leadingTo(sv.boxSafeLeadingAnchor, offset: leading, id: id) }
     }
 
     @discardableResult
     public func safeTrailing(_ trailing: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.trailingTo(sv.boxSafeTrailingAnchor, offset: trailing, id: id) }
+        return withSuperview(id: id) { box, sv in box.trailingTo(sv.boxSafeTrailingAnchor, offset: trailing, id: id) }
     }
 
     // MARK: - Layout Margins
 
     @discardableResult
     public func marginTop(_ top: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.topTo(sv.boxMarginTopAnchor, offset: top, id: id) }
+        return withSuperview(id: id) { box, sv in box.topTo(sv.boxMarginTopAnchor, offset: top, id: id) }
     }
 
     @discardableResult
     public func marginBottom(_ bottom: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.bottomTo(sv.boxMarginBottomAnchor, offset: bottom, id: id) }
+        return withSuperview(id: id) { box, sv in box.bottomTo(sv.boxMarginBottomAnchor, offset: bottom, id: id) }
     }
 
     @discardableResult
     public func marginLeading(_ leading: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.leadingTo(sv.boxMarginLeadingAnchor, offset: leading, id: id) }
+        return withSuperview(id: id) { box, sv in box.leadingTo(sv.boxMarginLeadingAnchor, offset: leading, id: id) }
     }
 
     @discardableResult
     public func marginTrailing(_ trailing: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.trailingTo(sv.boxMarginTrailingAnchor, offset: trailing, id: id) }
+        return withSuperview(id: id) { box, sv in box.trailingTo(sv.boxMarginTrailingAnchor, offset: trailing, id: id) }
     }
 
     // MARK: - Safe Left/Right
 
     @discardableResult
     public func safeLeft(_ left: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.leftTo(sv.boxSafeLeftAnchor, offset: left, id: id) }
+        return withSuperview(id: id) { box, sv in box.leftTo(sv.boxSafeLeftAnchor, offset: left, id: id) }
     }
 
     @discardableResult
     public func safeRight(_ right: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.rightTo(sv.boxSafeRightAnchor, offset: right, id: id) }
+        return withSuperview(id: id) { box, sv in box.rightTo(sv.boxSafeRightAnchor, offset: right, id: id) }
     }
 
     // MARK: - Margin Left/Right
 
     @discardableResult
     public func marginLeft(_ left: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.leftTo(sv.boxMarginLeftAnchor, offset: left, id: id) }
+        return withSuperview(id: id) { box, sv in box.leftTo(sv.boxMarginLeftAnchor, offset: left, id: id) }
     }
 
     @discardableResult
     public func marginRight(_ right: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box, sv in box.rightTo(sv.boxMarginRightAnchor, offset: right, id: id) }
+        return withSuperview(id: id) { box, sv in box.rightTo(sv.boxMarginRightAnchor, offset: right, id: id) }
     }
 
     // MARK: - Height
@@ -666,7 +667,7 @@ public class LayoutBox: NSObject {
     }
     @discardableResult
     public func heightRatio(_ ratio: NumberConvertible,id: String? = nil) -> Self {
-        return withSuperview { box , sv  in
+        return withSuperview(id: id) { box, sv in
             box.addConstraint(box.view?.heightAnchor.constraint(equalTo: sv.heightAnchor, multiplier: ratio.cgFloat),id: id)
         }
     }
@@ -700,7 +701,7 @@ public class LayoutBox: NSObject {
     }
     @discardableResult
     public func widthRatio(_ ratio: NumberConvertible,id: String? = nil) -> Self {
-         return withSuperview {box , sv  in
+         return withSuperview(id: id) { box, sv in
              box.addConstraint(box.view?.widthAnchor.constraint(equalTo: sv.widthAnchor, multiplier: ratio.cgFloat),id: id)
         }
     }
@@ -801,6 +802,13 @@ public class LayoutBox: NSObject {
         // 一次性删除
         consStorge.tempConstraints.removeAll { $0.constraint.identifier == id }
         consStorge.constraints.removeAll { $0.constraint.identifier == id }
+
+        // 还在等待父视图、尚未生成的约束也一并删除
+        let lastPending = pendingSuperviewOps.last
+        pendingSuperviewOps.removeAll { $0.id == id }
+        if let last = lastPending, last.id == id {
+            latestPendingSuperviewOps = false
+        }
     }
     
     @discardableResult
@@ -1035,9 +1043,11 @@ public class LayoutBox: NSObject {
     }
     
     
-    /// 清除所有布局约束
+    /// 清除所有布局约束（包括还在等待父视图、尚未生成的约束）
     @discardableResult
     public func clear() -> Self {
+        pendingSuperviewOps.removeAll()
+        latestPendingSuperviewOps = false
         consStorge.clear()
         return self
     }
