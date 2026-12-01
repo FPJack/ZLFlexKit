@@ -398,26 +398,20 @@ public class LayoutBox: NSObject {
     }
     
     @discardableResult
-    public func centerXTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.centerXAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func centerXTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.centerXAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
     @discardableResult
-    public func centerXGreaterThanOrTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.centerXAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func centerXGreaterThanOrTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.centerXAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
     @discardableResult
-    public func centerXLessThanOrTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.centerXAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func centerXLessThanOrTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.centerXAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
@@ -429,26 +423,20 @@ public class LayoutBox: NSObject {
     }
     
     @discardableResult
-    public func centerYTo(_ anchor: NSLayoutYAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.centerYAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func centerYTo(_ anchor: NSLayoutYAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.centerYAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
     @discardableResult
-    public func centerYGreaterThanOrTo(_ anchor: NSLayoutYAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.centerYAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func centerYGreaterThanOrTo(_ anchor: NSLayoutYAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.centerYAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
     @discardableResult
-    public func centerYLessThanOrTo(_ anchor: NSLayoutYAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.centerYAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func centerYLessThanOrTo(_ anchor: NSLayoutYAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.centerYAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
@@ -472,26 +460,20 @@ public class LayoutBox: NSObject {
     }
     
     @discardableResult
-    public func topTo(_ anchor: NSLayoutYAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.topAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func topTo(_ anchor: NSLayoutYAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.topAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
     @discardableResult
-    public func topGreaterThanOrTo(_ anchor: NSLayoutYAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.topAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func topGreaterThanOrTo(_ anchor: NSLayoutYAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.topAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
     @discardableResult
-    public func topLessThanOrTo(_ anchor: NSLayoutYAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.topAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func topLessThanOrTo(_ anchor: NSLayoutYAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.topAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
@@ -503,27 +485,20 @@ public class LayoutBox: NSObject {
     }
     
     @discardableResult
-    public func leadingTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            
-            addConstraint(view?.leadingAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func leadingTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.leadingAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
 
     @discardableResult
-    public func leadingGreaterThanOrTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.leadingAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func leadingGreaterThanOrTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.leadingAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
     @discardableResult
-    public func leadingLessThanOrTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.leadingAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func leadingLessThanOrTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.leadingAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
@@ -535,26 +510,20 @@ public class LayoutBox: NSObject {
     }
     
     @discardableResult
-    public func bottomTo(_ anchor: NSLayoutYAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.bottomAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func bottomTo(_ anchor: NSLayoutYAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.bottomAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
     @discardableResult
-    public func bottomGreaterThanOrTo(_ anchor: NSLayoutYAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.bottomAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func bottomGreaterThanOrTo(_ anchor: NSLayoutYAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.bottomAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
     @discardableResult
-    public func bottomLessThanOrTo(_ anchor: NSLayoutYAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.bottomAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func bottomLessThanOrTo(_ anchor: NSLayoutYAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.bottomAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
     
@@ -566,26 +535,20 @@ public class LayoutBox: NSObject {
     }
 
     @discardableResult
-    public func trailingTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.trailingAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func trailingTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.trailingAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
 
     @discardableResult
-    public func trailingGreaterThanOrTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.trailingAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func trailingGreaterThanOrTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.trailingAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
 
     @discardableResult
-    public func trailingLessThanOrTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.trailingAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func trailingLessThanOrTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.trailingAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
 
@@ -597,26 +560,20 @@ public class LayoutBox: NSObject {
     }
 
     @discardableResult
-    public func leftTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.leftAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func leftTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.leftAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
 
     @discardableResult
-    public func leftGreaterThanOrTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.leftAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func leftGreaterThanOrTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.leftAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
 
     @discardableResult
-    public func leftLessThanOrTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.leftAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func leftLessThanOrTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.leftAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
 
@@ -628,26 +585,20 @@ public class LayoutBox: NSObject {
     }
 
     @discardableResult
-    public func rightTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.rightAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func rightTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.rightAnchor.constraint(equalTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
 
     @discardableResult
-    public func rightGreaterThanOrTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.rightAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func rightGreaterThanOrTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.rightAnchor.constraint(greaterThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
 
     @discardableResult
-    public func rightLessThanOrTo(_ anchor: NSLayoutXAxisAnchor?, offset: NumberConvertible = 0,id: String? = nil) -> Self {
-        if let anchor = anchor {
-            addConstraint(view?.rightAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
-        }
+    public func rightLessThanOrTo(_ anchor: NSLayoutXAxisAnchor, offset: NumberConvertible = 0,id: String? = nil) -> Self {
+        addConstraint(view?.rightAnchor.constraint(lessThanOrEqualTo: anchor, constant: offset.cgFloat),id: id)
         return self
     }
 
@@ -1108,8 +1059,20 @@ public class LayoutBox: NSObject {
 }
 
 
+extension LayoutBox {
+    /// ObjC 桥接的锚点判空：ObjC 可能传 nil，Debug 下断言崩溃尽早暴露问题，Release 下忽略本条约束
+    fileprivate func objcRequireAnchor<A>(_ anchor: A?, _ method: String = #function, _ make: (A) -> LayoutBox) -> LayoutBox {
+        guard let anchor = anchor else {
+            assertionFailure("LayoutBox.\(method)：anchor 不能为 nil")
+            return self
+        }
+        return make(anchor)
+    }
+}
+
+
 public extension LayoutBox {
-    
+
     // MARK: - CenterX
     @objc(centerX)
     @available(swift, obsoleted: 1, renamed: "centerX(_:)")
@@ -1120,19 +1083,19 @@ public extension LayoutBox {
     @objc(centerXTo)
     @available(swift, obsoleted: 1, renamed: "centerXTo(_:offset:)")
     var centerXToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.centerXTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.centerXTo($0, offset: offset) } }
     }
     
     @objc(centerXGreaterThanOrTo)
     @available(swift, obsoleted: 1, renamed: "centerXGreaterThanOrTo(_:offset:)")
     var centerXGreaterThanOrToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.centerXGreaterThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.centerXGreaterThanOrTo($0, offset: offset) } }
     }
     
     @objc(centerXLessThanOrTo)
     @available(swift, obsoleted: 1, renamed: "centerXLessThanOrTo(_:offset:)")
     var centerXLessThanOrToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.centerXLessThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.centerXLessThanOrTo($0, offset: offset) } }
     }
     
     // MARK: - CenterY
@@ -1145,19 +1108,19 @@ public extension LayoutBox {
     @objc(centerYTo)
     @available(swift, obsoleted: 1, renamed: "centerYTo(_:offset:)")
     var centerYToObjc: (_ anchor: NSLayoutYAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.centerYTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.centerYTo($0, offset: offset) } }
     }
     
     @objc(centerYGreaterThanOrTo)
     @available(swift, obsoleted: 1, renamed: "centerYGreaterThanOrTo(_:offset:)")
     var centerYGreaterThanOrToObjc: (_ anchor: NSLayoutYAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.centerYGreaterThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.centerYGreaterThanOrTo($0, offset: offset) } }
     }
     
     @objc(centerYLessThanOrTo)
     @available(swift, obsoleted: 1, renamed: "centerYLessThanOrTo(_:offset:)")
     var centerYLessThanOrToObjc: (_ anchor: NSLayoutYAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.centerYLessThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.centerYLessThanOrTo($0, offset: offset) } }
     }
     
     // MARK: - Center
@@ -1177,19 +1140,19 @@ public extension LayoutBox {
     @objc(topTo)
     @available(swift, obsoleted: 1, renamed: "topTo(_:offset:)")
     var topToObjc: (_ anchor: NSLayoutYAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.topTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.topTo($0, offset: offset) } }
     }
     
     @objc(topGreaterThanOrTo)
     @available(swift, obsoleted: 1, renamed: "topGreaterThanOrTo(_:offset:)")
     var topGreaterThanOrToObjc: (_ anchor: NSLayoutYAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.topGreaterThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.topGreaterThanOrTo($0, offset: offset) } }
     }
     
     @objc(topLessThanOrTo)
     @available(swift, obsoleted: 1, renamed: "topLessThanOrTo(_:offset:)")
     var topLessThanOrToObjc: (_ anchor: NSLayoutYAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.topLessThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.topLessThanOrTo($0, offset: offset) } }
     }
     
     // MARK: - Leading
@@ -1202,19 +1165,19 @@ public extension LayoutBox {
     @objc(leadingTo)
     @available(swift, obsoleted: 1, renamed: "leadingTo(_:offset:)")
     var leadingToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.leadingTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.leadingTo($0, offset: offset) } }
     }
     
     @objc(leadingGreaterThanOrTo)
     @available(swift, obsoleted: 1, renamed: "leadingGreaterThanOrTo(_:offset:)")
     var leadingGreaterThanOrToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.leadingGreaterThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.leadingGreaterThanOrTo($0, offset: offset) } }
     }
     
     @objc(leadingLessThanOrTo)
     @available(swift, obsoleted: 1, renamed: "leadingLessThanOrTo(_:offset:)")
     var leadingLessThanOrToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.leadingLessThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.leadingLessThanOrTo($0, offset: offset) } }
     }
     
     // MARK: - Bottom
@@ -1227,19 +1190,19 @@ public extension LayoutBox {
     @objc(bottomTo)
     @available(swift, obsoleted: 1, renamed: "bottomTo(_:offset:)")
     var bottomToObjc: (_ anchor: NSLayoutYAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.bottomTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.bottomTo($0, offset: offset) } }
     }
     
     @objc(bottomGreaterThanOrTo)
     @available(swift, obsoleted: 1, renamed: "bottomGreaterThanOrTo(_:offset:)")
     var bottomGreaterThanOrToObjc: (_ anchor: NSLayoutYAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.bottomGreaterThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.bottomGreaterThanOrTo($0, offset: offset) } }
     }
     
     @objc(bottomLessThanOrTo)
     @available(swift, obsoleted: 1, renamed: "bottomLessThanOrTo(_:offset:)")
     var bottomLessThanOrToObjc: (_ anchor: NSLayoutYAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.bottomLessThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.bottomLessThanOrTo($0, offset: offset) } }
     }
     
     // MARK: - Trailing
@@ -1252,19 +1215,19 @@ public extension LayoutBox {
     @objc(trailingTo)
     @available(swift, obsoleted: 1, renamed: "trailingTo(_:offset:)")
     var trailingToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.trailingTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.trailingTo($0, offset: offset) } }
     }
     
     @objc(trailingGreaterThanOrTo)
     @available(swift, obsoleted: 1, renamed: "trailingGreaterThanOrTo(_:offset:)")
     var trailingGreaterThanOrToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.trailingGreaterThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.trailingGreaterThanOrTo($0, offset: offset) } }
     }
     
     @objc(trailingLessThanOrTo)
     @available(swift, obsoleted: 1, renamed: "trailingLessThanOrTo(_:offset:)")
     var trailingLessThanOrToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.trailingLessThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.trailingLessThanOrTo($0, offset: offset) } }
     }
 
     // MARK: - Left
@@ -1277,19 +1240,19 @@ public extension LayoutBox {
     @objc(leftTo)
     @available(swift, obsoleted: 1, renamed: "leftTo(_:offset:)")
     var leftToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.leftTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.leftTo($0, offset: offset) } }
     }
 
     @objc(leftGreaterThanOrTo)
     @available(swift, obsoleted: 1, renamed: "leftGreaterThanOrTo(_:offset:)")
     var leftGreaterThanOrToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.leftGreaterThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.leftGreaterThanOrTo($0, offset: offset) } }
     }
 
     @objc(leftLessThanOrTo)
     @available(swift, obsoleted: 1, renamed: "leftLessThanOrTo(_:offset:)")
     var leftLessThanOrToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.leftLessThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.leftLessThanOrTo($0, offset: offset) } }
     }
 
     // MARK: - Right
@@ -1302,19 +1265,19 @@ public extension LayoutBox {
     @objc(rightTo)
     @available(swift, obsoleted: 1, renamed: "rightTo(_:offset:)")
     var rightToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.rightTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.rightTo($0, offset: offset) } }
     }
 
     @objc(rightGreaterThanOrTo)
     @available(swift, obsoleted: 1, renamed: "rightGreaterThanOrTo(_:offset:)")
     var rightGreaterThanOrToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.rightGreaterThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.rightGreaterThanOrTo($0, offset: offset) } }
     }
 
     @objc(rightLessThanOrTo)
     @available(swift, obsoleted: 1, renamed: "rightLessThanOrTo(_:offset:)")
     var rightLessThanOrToObjc: (_ anchor: NSLayoutXAxisAnchor?, _ offset: CGFloat) -> LayoutBox {
-        { anchor, offset in self.rightLessThanOrTo(anchor, offset: offset) }
+        { anchor, offset in self.objcRequireAnchor(anchor) { self.rightLessThanOrTo($0, offset: offset) } }
     }
 
     // MARK: - Safe Area
@@ -1580,14 +1543,14 @@ public extension LayoutBox {
     
     @objc(heightTo)
     @available(swift, obsoleted: 1, renamed: "heightTo(_:)")
-    var heightToObjc: (_ dimension: NSLayoutDimension) -> LayoutBox {
-        { dimension in self.heightTo(dimension) }
+    var heightToObjc: (_ dimension: NSLayoutDimension?) -> LayoutBox {
+        { dimension in self.objcRequireAnchor(dimension) { self.heightTo($0) } }
     }
-    
+
     @objc(widthTo)
     @available(swift, obsoleted: 1, renamed: "widthTo(_:)")
-    var widthToObjc: (_ dimension: NSLayoutDimension) -> LayoutBox {
-        { dimension in self.widthTo(dimension) }
+    var widthToObjc: (_ dimension: NSLayoutDimension?) -> LayoutBox {
+        { dimension in self.objcRequireAnchor(dimension) { self.widthTo($0) } }
     }
     
     
