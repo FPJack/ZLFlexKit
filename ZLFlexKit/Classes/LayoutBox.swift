@@ -104,53 +104,22 @@ fileprivate class ConstraintStorage {
         mode = .add
     }
     
+
     func update() {
-        let constraintsSet = Set(constraints)
-        
         let updateConstraintsSet = Set(tempConstraints)
-        
-        let intersection = updateConstraintsSet.intersection(constraintsSet)
-        
-        let oldIntersection = constraintsSet.intersection(updateConstraintsSet)
-        
-//        intersection.forEach { c  in
-//            oldIntersection.filter {$0 == c}.forEach {
-//                $0.constraint.constant = c.constraint.constant
-//                $0.constraint.priority = c.constraint.priority
-//            }
-//        }
-        
-        let oldByKey = Dictionary(
-            oldIntersection.map { ($0, $0) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        var multipliers: [_ConstraintWrapper] = []
-        for c in intersection {
-            guard let old = oldByKey[c] else { continue }
-            old.constraint.constant = c.constraint.constant
-            old.constraint.priority = c.constraint.priority
-            c.constraint.identifier = old.constraint.identifier
-            if old.constraint.multiplier != c.constraint.multiplier {
-                // 新约束没传 id 时沿用旧约束的 identifier，否则替换后 constraints(withID:) 查不到
-                old.constraint.isActive = false
-                multipliers.append(c)
-                c.constraint.isActive = true
-                if let idx = constraints.firstIndex(where: { $0.constraint === old.constraint }) {      constraints.remove(at: idx)
-                }
-            }
+        // 命中的旧约束（同 key 的重复记录全部算上）停用并移出
+        let olds = constraints.filter { updateConstraintsSet.contains($0) }
+        NSLayoutConstraint.deactivate(olds.map { $0.constraint })
+        let removed = Set(olds.map { ObjectIdentifier($0.constraint) })
+        constraints.removeAll { removed.contains(ObjectIdentifier($0.constraint)) }
+        let oldByKey = Dictionary(olds.map { ($0, $0) }, uniquingKeysWith: { first, _ in first })
+        let newCons = tempConstraints
+        for c in newCons where c.constraint.identifier == nil {
+            c.constraint.identifier = oldByKey[c]?.constraint.identifier
         }
-        
-       
-        
-        ///新增的约束
-        let addCons = updateConstraintsSet.subtracting(constraintsSet)
-        constraints.append(contentsOf: addCons)
-        constraints.append(contentsOf: multipliers)
-        
-        NSLayoutConstraint.activate(addCons.map {$0.constraint})
-        
+        constraints.append(contentsOf: newCons)
+        NSLayoutConstraint.activate(newCons.map { $0.constraint })
         tempConstraints.removeAll()
-        
         mode = .add
     }
     
